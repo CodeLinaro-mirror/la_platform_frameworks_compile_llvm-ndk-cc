@@ -10,8 +10,8 @@ llvm_static_libs_needed := \
 	libclangAnalysis	\
 	libclangCodeGen	\
 	libclangAST	\
-	libclangLex	\
 	libclangEdit	\
+	libclangLex	\
 	libclangBasic	\
 	libLLVMLinker   \
 	libLLVMipo	\

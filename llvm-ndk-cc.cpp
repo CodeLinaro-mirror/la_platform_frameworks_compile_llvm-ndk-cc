@@ -6,13 +6,14 @@
 #include <utility>
 #include <vector>
 
+#include "clang/Basic/DiagnosticOptions.h"
+
 #include "clang/Driver/Arg.h"
 #include "clang/Driver/ArgList.h"
 #include "clang/Driver/DriverDiagnostic.h"
 #include "clang/Driver/Option.h"
 #include "clang/Driver/OptTable.h"
 
-#include "clang/Frontend/DiagnosticOptions.h"
 #include "clang/Frontend/TextDiagnosticPrinter.h"
 
 #include "llvm/ADT/SmallVector.h"
@@ -63,12 +64,13 @@ int main(int argc, char** argv) {
   llvm::cl::ParseCommandLineOptions(argc, argv, "P-NDK Compile Tool");
 
   clang::TextDiagnosticPrinter* DiagClient =
-      new clang::TextDiagnosticPrinter(llvm::errs(), clang::DiagnosticOptions());
+      new clang::TextDiagnosticPrinter(llvm::errs(), new clang::DiagnosticOptions());
   DiagClient->setPrefix(argv[0]);
 
   llvm::IntrusiveRefCntPtr<clang::DiagnosticIDs>
       DiagIDs(new clang::DiagnosticIDs());
-  clang::DiagnosticsEngine Diags(DiagIDs, DiagClient, true);
+  clang::DiagnosticsEngine Diags(DiagIDs, new clang::DiagnosticOptions(),
+                                 DiagClient, true);
 
   if (Diags.hasErrorOccurred())
     return 1;

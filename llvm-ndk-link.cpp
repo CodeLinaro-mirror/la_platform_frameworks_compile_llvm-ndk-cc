@@ -1,10 +1,12 @@
 #include <cassert>
 #include <list>
 #include <string>
+#include <vector>
 
 #include "llvm/Linker.h"
-#include "llvm/LLVMContext.h"
-#include "llvm/Module.h"
+#include "llvm/IR/DataLayout.h"
+#include "llvm/IR/LLVMContext.h"
+#include "llvm/IR/Module.h"
 #include "llvm/PassManager.h"
 
 #include "llvm/ADT/OwningPtr.h"
@@ -18,8 +20,6 @@
 #include "llvm/Transforms/IPO.h"
 #include "llvm/Transforms/IPO/PassManagerBuilder.h"
 #include "llvm/Support/system_error.h"
-
-#include "llvm/Target/TargetData.h"
 
 static llvm::cl::list<std::string>
 InputFilenames(llvm::cl::Positional, llvm::cl::OneOrMore,
@@ -45,10 +45,12 @@ static void optimizeModule(llvm::Module* M) {
 
   const std::string &ModuleDataLayout = M->getDataLayout();
   if (!ModuleDataLayout.empty())
-    if (llvm::TargetData *TD = new llvm::TargetData(ModuleDataLayout))
-      Passes.add(TD);
+    if (llvm::DataLayout *DL = new llvm::DataLayout(ModuleDataLayout))
+      Passes.add(DL);
 
-  Passes.add(llvm::createInternalizePass(true/* AllButMain*/));
+  std::vector<const char *> Export;
+  Export.push_back("main");
+  Passes.add(llvm::createInternalizePass(Export));
 #if 0
   FIXME REMOVE
   createStandardLTOPasses(&Passes,
@@ -79,8 +81,8 @@ static llvm::Module* linkFilesToModule(llvm::cl::list<std::string>& Inputs,
   llvm::PassManager PM;
   const std::string &ModuleDataLayout = M->getDataLayout();
   if (!ModuleDataLayout.empty())
-    if (llvm::TargetData *TD = new llvm::TargetData(ModuleDataLayout))
-      PM.add(TD);
+    if (llvm::DataLayout *DL = new llvm::DataLayout(ModuleDataLayout))
+      PM.add(DL);
 
 #if 0
   FIXME REMOVE

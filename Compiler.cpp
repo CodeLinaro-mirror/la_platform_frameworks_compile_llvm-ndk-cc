@@ -17,7 +17,7 @@
 #include "clang/Basic/TargetOptions.h"
 
 #include "clang/Frontend/CodeGenOptions.h"
-#include "clang/Frontend/DiagnosticOptions.h"
+#include "clang/Basic/DiagnosticOptions.h"
 #include "clang/Frontend/DependencyOutputOptions.h"
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/FrontendDiagnostic.h"
@@ -29,7 +29,7 @@
 
 #include "clang/Parse/ParseAST.h"
 
-#include "llvm/LLVMContext.h"
+#include "llvm/IR/LLVMContext.h"
 
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 
@@ -74,9 +74,11 @@ void Compiler::LLVMErrorHandler(void *UserData, const std::string &Message) {
 
 void Compiler::createDiagnostic() {
   mpDiagClient = new clang::TextDiagnosticPrinter(llvm::errs(),
-                                                 clang::DiagnosticOptions());
+                                                 new clang::DiagnosticOptions());
   mDiagIDs = new clang::DiagnosticIDs();
-  mDiagnostics = new clang::DiagnosticsEngine(mDiagIDs, mpDiagClient);
+  mDiagnostics = new clang::DiagnosticsEngine(mDiagIDs,
+                                              new clang::DiagnosticOptions(),
+                                              mpDiagClient, true);
   initDiagnostic();
   return;
 }
@@ -95,7 +97,7 @@ void Compiler::createTarget(const std::string &Triple, const std::string &CPU,
     mTargetOpts.Features = Features;
 
   mTarget.reset(clang::TargetInfo::CreateTargetInfo(*mDiagnostics,
-                                                    mTargetOpts));
+                                                    &mTargetOpts));
 
   return;
 }
@@ -111,14 +113,14 @@ void Compiler::createSourceManager() {
 }
 
 void Compiler::createPreprocessor() {
-  clang::HeaderSearch *HS = new clang::HeaderSearch(*mFileMgr,
-						    *mDiagnostics,
-						    mLangOpts,
-						    mTarget.get());
+  clang::HeaderSearch *HS = new clang::HeaderSearch(
+      new clang::HeaderSearchOptions(), *mFileMgr, *mDiagnostics, mLangOpts,
+      mTarget.get());
 
   llvm::OwningPtr<clang::CompilerInstance> Clang(new clang::CompilerInstance());
 
-  mPP.reset(new clang::Preprocessor(*mDiagnostics,
+  mPP.reset(new clang::Preprocessor(new clang::PreprocessorOptions(),
+                                    *mDiagnostics,
                                     mLangOpts,
                                     mTarget.get(),
                                     *mSourceMgr,

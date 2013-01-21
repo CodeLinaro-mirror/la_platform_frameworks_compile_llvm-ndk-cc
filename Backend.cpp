@@ -24,17 +24,17 @@
 #include "llvm/CodeGen/RegAllocRegistry.h"
 #include "llvm/CodeGen/SchedulerRegistry.h"
 
-#include "llvm/Instructions.h"
-#include "llvm/LLVMContext.h"
-#include "llvm/Module.h"
-#include "llvm/Metadata.h"
+#include "llvm/IR/DataLayout.h"
+#include "llvm/IR/Instructions.h"
+#include "llvm/IR/LLVMContext.h"
+#include "llvm/IR/Module.h"
+#include "llvm/IR/Metadata.h"
 
 #include "llvm/MC/SubtargetFeature.h"
 
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/InstIterator.h"
 
-#include "llvm/Target/TargetData.h"
 #include "llvm/Target/TargetMachine.h"
 #include "llvm/Target/TargetOptions.h"
 #include "llvm/Support/TargetRegistry.h"
@@ -44,7 +44,7 @@ namespace ndkpc {
 void Backend::CreateFunctionPasses() {
   if (!mpPerFunctionPasses) {
     mpPerFunctionPasses = new llvm::FunctionPassManager(mpModule);
-    mpPerFunctionPasses->add(new llvm::TargetData(mpModule));
+    mpPerFunctionPasses->add(new llvm::DataLayout(mpModule));
 
     // FIXME REMOVE
     //llvm::createStandardFunctionPasses(mpPerFunctionPasses,
@@ -59,7 +59,7 @@ void Backend::CreateFunctionPasses() {
 void Backend::CreateModulePasses() {
   if (!mpPerModulePasses) {
 	  mpPerModulePasses = new llvm::PassManager();
-	  mpPerModulePasses->add(new llvm::TargetData(mpModule));
+	  mpPerModulePasses->add(new llvm::DataLayout(mpModule));
 
 	  llvm::PassManagerBuilder PMBuilder;
 	  PMBuilder.OptLevel = mCodeGenOpts.OptimizationLevel;
@@ -91,7 +91,7 @@ bool Backend::CreateCodeGenPasses() {
     return true;
   } else {
     mpCodeGenPasses = new llvm::FunctionPassManager(mpModule);
-    mpCodeGenPasses->add(new llvm::TargetData(mpModule));
+    mpCodeGenPasses->add(new llvm::DataLayout(mpModule));
   }
 
   // Create the TargetMachine for generating code.
