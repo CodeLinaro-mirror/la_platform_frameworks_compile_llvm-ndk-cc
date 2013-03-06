@@ -198,7 +198,8 @@ Backend::Backend(const clang::CodeGenOptions &CodeGenOpts,
       mpCodeGenPasses(NULL) {
   FormattedOutStream.setStream(*mpOS,
                                llvm::formatted_raw_ostream::PRESERVE_STREAM);
-  mpGen = CreateLLVMCodeGen(mDiags, "", mCodeGenOpts, mLLVMContext);
+  mpGen = CreateLLVMCodeGen(mDiags, "", mCodeGenOpts,
+                            mTargetOpts, mLLVMContext);
   return;
 }
 

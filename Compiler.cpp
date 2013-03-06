@@ -136,7 +136,6 @@ void Compiler::createPreprocessor() {
             mFileMgr->getDirectory(mIncludePaths[i])) {
       SearchList.push_back(clang::DirectoryLookup(DE,
                                                   clang::SrcMgr::C_System,
-                                                  false, /* isUser */
                                                   false /* isFramework */));
     }
   }
